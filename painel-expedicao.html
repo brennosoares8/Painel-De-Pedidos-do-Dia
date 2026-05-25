@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Expedição</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F4F0;
+    --bg2: #ECEAE4;
+    --bg3: #E0DED7;
+    --surface: #FFFFFF;
+    --border: #D4D1C8;
+    --border2: #C2BFB5;
+    --text: #1A1916;
+    --text2: #5A5750;
+    --text3: #8A8780;
+    --green: #1A6B4A;
+    --green-bg: #D6EDE3;
+    --green-light: #EAF5EE;
+    --amber: #8A5A00;
+    --amber-bg: #FDF0D5;
+    --red: #8A2000;
+    --red-bg: #FDEAE3;
+    --accent: #1A6B4A;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 13px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--text);
+    color: #F5F4F0;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .header-brand .dot {
+    width: 8px; height: 8px;
+    background: #4ADE80;
+    border-radius: 50%;
+    animation: blink 2s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .header-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #9A9890;
+    display: flex;
+    gap: 20px;
+  }
+  .header-meta span { display: flex; align-items: center; gap: 5px; }
+
+  /* TABS */
+  .tabs {
+    background: var(--surface);
+    border-bottom: 1.5px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    gap: 0;
+  }
+  .tab {
+    padding: 14px 22px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    color: var(--text3);
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: -1.5px;
+  }
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-weight: 500;
+  }
+  .tab-badge.amber { background: var(--amber-bg); color: var(--amber); }
+  .tab-badge.green { background: var(--green-bg); color: var(--green); }
+
+  /* MAIN */
+  .main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
+
+  /* PANE */
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  /* STATS */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .stat-l {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+  .stat-v {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .stat-v.amber { color: var(--amber); }
+  .stat-v.green { color: var(--green); }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .toolbar input, .toolbar select {
+    font-family: var(--sans);
+    font-size: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+  }
+  .toolbar input { flex: 1; min-width: 200px; }
+  .toolbar input:focus, .toolbar select:focus { border-color: var(--border2); }
+
+  /* TABLE */
+  .tbl-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 820px;
+  }
+  thead tr {
+    background: var(--bg2);
+    border-bottom: 1.5px solid var(--border);
+  }
+  th {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    padding: 10px 14px;
+    text-align: left;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  td {
+    padding: 10px 14px;
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    vertical-align: middle;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  td.no-clip { overflow: visible; white-space: nowrap; max-width: none; }
+  td.mono { font-family: var(--mono); font-size: 11px; }
+
+  tr.lib-row { background: #F0FAF4; }
+  tr.lib-row td:first-child { border-left: 3px solid var(--green); }
+  tr.pend-row td:first-child { border-left: 3px solid #D4A017; }
+  tr:hover td { background: var(--bg); }
+  tr.lib-row:hover td { background: #E6F5EC; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .b-pend { background: var(--amber-bg); color: var(--amber); }
+  .b-lib  { background: var(--green-bg); color: var(--green); }
+
+  /* BUTTONS */
+  .btn-lib {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--green);
+    background: var(--green-light);
+    color: var(--green);
+    cursor: pointer;
+    font-weight: 500;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .btn-lib:hover { background: var(--green-bg); }
+  .btn-lib:disabled {
+    background: var(--green-bg);
+    border-color: var(--green);
+    cursor: default;
+    opacity: 0.8;
+  }
+  .btn-undo {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 5px;
+    border: 1px solid var(--border2);
+    background: var(--bg2);
+    color: var(--text2);
+    cursor: pointer;
+    margin-left: 5px;
+    transition: all .15s;
+  }
+  .btn-undo:hover { border-color: var(--text3); color: var(--text); }
+
+  /* UPLOAD PANE */
+  .upload-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 32px;
+    max-width: 680px;
+  }
+  .upload-card h2 {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .upload-card p {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .upload-card strong { color: var(--text); font-weight: 600; }
+  .drop-zone {
+    border: 2px dashed var(--border2);
+    border-radius: 8px;
+    padding: 40px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    margin-bottom: 20px;
+  }
+  .drop-zone:hover, .drop-zone.drag {
+    border-color: var(--green);
+    background: var(--green-light);
+  }
+  .drop-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .drop-title {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .drop-sub { font-size: 11px; color: var(--text3); }
+  input[type=file] { display: none; }
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 22px 0;
+  }
+  .btn-demo {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--text);
+    background: var(--text);
+    color: var(--bg);
+    cursor: pointer;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: all .15s;
+  }
+  .btn-demo:hover { background: var(--text2); border-color: var(--text2); }
+  .upload-status {
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  /* LOADED BANNER */
+  .loaded-banner {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: var(--green-bg);
+    border: 1px solid #A3D9BC;
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin-bottom: 18px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--green);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 12px 20px;
+    border-radius: 6px;
+    transform: translateY(70px);
+    opacity: 0;
+    transition: all .25s;
+    z-index: 999;
+    pointer-events: none;
+    max-width: 360px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 40px;
+    color: var(--text3);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 40px;
+    padding: 16px 28px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text3);
+    text-align: center;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 640px) {
+    .main { padding: 16px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .header-meta { display: none; }
+    .tab { padding: 12px 14px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-brand">
+    <span class="dot"></span>
+    PAINEL DE EXPEDIÇÃO
+  </div>
+  <div class="header-meta">
+    <span id="hdr-data">—</span>
+    <span id="hdr-hora">—</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="aba('upload',this)">
+    ↑ Carregar arquivo
+  </div>
+  <div class="tab" onclick="aba('apontamento',this)">
+    ⚙ Apontamento
+    <span class="tab-badge amber" id="cnt-pend">0</span>
+  </div>
+  <div class="tab" onclick="aba('expedicao',this)">
+    ↗ Expedição
+    <span class="tab-badge green" id="cnt-lib">0</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- UPLOAD -->
+  <div id="pane-upload" class="pane active">
+    <div class="upload-card">
+      <h2>Carregar relatório do Proteus</h2>
+      <p>
+        Faça upload do arquivo <strong>.xlsx</strong> exportado do Proteus.<br>
+        O sistema importa automaticamente apenas os pedidos com <strong>N° de OP</strong> preenchido — esses são os pendentes de produção.<br>
+        Pedidos com <strong>"Saldo Okay"</strong> são ignorados pois já estão disponíveis para expedir.
+      </p>
+      <div class="drop-zone" id="drop-zone"
+        onclick="document.getElementById('file-inp').click()"
+        ondragover="dragOver(event)"
+        ondragleave="dragLeave(event)"
+        ondrop="drop(event)">
+        <span class="drop-icon">📂</span>
+        <div class="drop-title">Clique ou arraste o arquivo aqui</div>
+        <div class="drop-sub">Formato .xlsx exportado do Proteus</div>
+      </div>
+      <input type="file" id="file-inp" accept=".xlsx,.xls" onchange="lerArquivo(this.files[0])">
+      <div class="upload-status" id="upload-status"></div>
+      <hr class="divider">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Ou carregue os dados de demonstração para testar:</div>
+      <button class="btn-demo" onclick="usarDemo()">▶ Carregar demonstração</button>
+    </div>
+  </div>
+
+  <!-- APONTAMENTO -->
+  <div id="pane-apontamento" class="pane">
+    <div class="loaded-banner" id="loaded-banner">
+      <span>✓</span>
+      <span id="loaded-txt"></span>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-l">Pendentes</div>
+        <div class="stat-v amber" id="s-pend">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-l">Liberados</div>
+        <div class="stat-v green" id="s-lib">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-l">Total OPs</div>
+        <div class="stat-v" id="s-total">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-l">Datas no filtro</div>
+        <div class="stat-v" id="s-datas">0</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="busca-apt" placeholder="Buscar por pedido, OP, produto ou cliente..." oninput="renderApt()">
+      <select id="f-data" onchange="renderApt()"><option value="">Todas as datas</option></select>
+      <select id="f-st" onchange="renderApt()">
+        <option value="">Todos os status</option>
+        <option value="pendente">Pendente</option>
+        <option value="liberado">Liberado</option>
+      </select>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <colgroup>
+          <col style="width:85px">
+          <col style="width:85px">
+          <col style="width:220px">
+          <col style="width:95px">
+          <col>
+          <col style="width:60px">
+          <col style="width:95px">
+          <col style="width:80px">
+          <col style="width:145px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>N° OP</th>
+            <th>Cliente</th>
+            <th>Produto</th>
+            <th>Descrição</th>
+            <th>Qtd</th>
+            <th>Envio</th>
+            <th>Status</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-apt"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EXPEDIÇÃO -->
+  <div id="pane-expedicao" class="pane">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-l">Liberados p/ expedir</div>
+        <div class="stat-v green" id="e-lib">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-l">Pendentes produção</div>
+        <div class="stat-v amber" id="e-pend">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-l">Total pedidos</div>
+        <div class="stat-v" id="e-total">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-l">Última liberação</div>
+        <div class="stat-v" id="e-hora" style="font-size:16px;padding-top:6px">—</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="busca-exp" placeholder="Buscar por pedido, OP, produto ou cliente..." oninput="renderExp()">
+      <select id="f-data-exp" onchange="renderExp()"><option value="">Todas as datas</option></select>
+      <select id="f-vis" onchange="renderExp()">
+        <option value="lib">Somente liberados</option>
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <colgroup>
+          <col style="width:85px">
+          <col style="width:85px">
+          <col style="width:220px">
+          <col style="width:95px">
+          <col>
+          <col style="width:60px">
+          <col style="width:95px">
+          <col style="width:90px">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>N° OP</th>
+            <th>Cliente</th>
+            <th>Produto</th>
+            <th>Descrição</th>
+            <th>Qtd</th>
+            <th>Envio</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-exp"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<div class="footer">Sistema de Apontamento &amp; Expedição — uso interno</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ─── DEMO DATA ───────────────────────────────────────────────────────────────
+const DEMO = [
+  {"Num. Pedido":"87527","Nome":"COOPERATIVA CENTRAL AURORA ALIMENTOS","N° DA OP":"256557","Produto":"TSN358IO","DESCRICAO":"RL GENIUS CSO APR1 89MMX450M - IO","Quant.Pendente":300,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87613","Nome":"SEARA ALIMENTOS LTDA","N° DA OP":"245754","Produto":"T82047IO","DESCRICAO":"RL GENIUS CSO SW200 60MMX450M - IO","Quant.Pendente":96,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87807","Nome":"COMERCIAL DE MAQUINAS TAKARA LTDA","N° DA OP":"264784","Produto":"TSK518IO","DESCRICAO":"RL AV.SNAP 500/700 DC400SGY 35MMX400M - IO","Quant.Pendente":120,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87807","Nome":"COMERCIAL DE MAQUINAS TAKARA LTDA","N° DA OP":"275895","Produto":"TSK603IO","DESCRICAO":"RL SATO LBL 1 GP725I25 76MMX240M - IO","Quant.Pendente":240,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87808","Nome":"COMERCIAL DE MAQUINAS TAKARA LTDA","N° DA OP":"367589","Produto":"TSK518IO","DESCRICAO":"RL AV.SNAP 500/700 DC400SGY 35MMX400M - IO","Quant.Pendente":120,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87808","Nome":"COMERCIAL DE MAQUINAS TAKARA LTDA","N° DA OP":"248588","Produto":"TSK603IO","DESCRICAO":"RL SATO LBL 1 GP725I25 76MMX240M - IO","Quant.Pendente":240,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87856","Nome":"JBS SA","N° DA OP":"264757","Produto":"TSK471IO","DESCRICAO":"RL GENIUS CSO SW200 89MMX450M - IO","Quant.Pendente":240,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87856","Nome":"JBS SA","N° DA OP":"274848","Produto":"TSK472IO","DESCRICAO":"RL GENIUS CSO SW200 110MMX450M - IO","Quant.Pendente":360,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87857","Nome":"JBS SA","N° DA OP":"274658","Produto":"TSK471IO","DESCRICAO":"RL GENIUS CSO SW200 89MMX450M - IO","Quant.Pendente":240,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87858","Nome":"JBS SA","N° DA OP":"264958","Produto":"TSK471IO","DESCRICAO":"RL GENIUS CSO SW200 89MMX450M - IO","Quant.Pendente":240,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87975","Nome":"AGROSUL AGROAVICOLA INDUSTRIAL SA","N° DA OP":"248568","Produto":"TSK151HO","DESCRICAO":"RL NE CODER CSI FPX WR2 130MMX600M - HO","Quant.Pendente":252,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87976","Nome":"AGROSUL AGROAVICOLA INDUSTRIAL SA","N° DA OP":"256467","Produto":"TSK151HO","DESCRICAO":"RL NE CODER CSI FPX WR2 130MMX600M - HO","Quant.Pendente":252,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87978","Nome":"SYMRISE AROMAS E FRAGRANCIAS LTDA","N° DA OP":"256847","Produto":"T81923IO","DESCRICAO":"RL GENIUS CSO SP330 110MMX450M - IO","Quant.Pendente":60,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87979","Nome":"SYMRISE AROMAS E FRAGRANCIAS LTDA","N° DA OP":"264784","Produto":"T81923IO","DESCRICAO":"RL GENIUS CSO SP330 110MMX450M - IO","Quant.Pendente":60,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87980","Nome":"FRIGORIFICO RIO MARIA LTDA","N° DA OP":"275112","Produto":"T82006IO","DESCRICAO":"RL GENIUS CSO PRIMEMARK 83MMX450M - IO","Quant.Pendente":360,"Envio":"2026-05-25"},
+  {"Num. Pedido":"87981","Nome":"FRIGORIFICO RIO MARIA LTDA","N° DA OP":"248388","Produto":"T82000IO","DESCRICAO":"RL GENIUS CSO PRIMEMARK 51MMX450M - IO","Quant.Pendente":120,"Envio":"2026-05-26"},
+  {"Num. Pedido":"87990","Nome":"GERDAU ACOS LONGOS SA","N° DA OP":"265890","Produto":"T81915IO","DESCRICAO":"RL GENIUS CSO SP330 76MMX450M - IO","Quant.Pendente":36,"Envio":"2026-05-26"},
+  {"Num. Pedido":"87991","Nome":"GERDAU ACOS LONGOS SA","N° DA OP":"274901","Produto":"T82091HO","DESCRICAO":"RL NE CODER CSI WR2 XL 33MMX1100M - HO","Quant.Pendente":144,"Envio":"2026-05-26"},
+  {"Num. Pedido":"88001","Nome":"SENSORMATIC DO BRASIL ELETRONICA LTDA","N° DA OP":"256334","Produto":"XS0100ZA","DESCRICAO":"RL NTKE (CORE 76,2) 110MMX1200M - ZA","Quant.Pendente":374,"Envio":"2026-05-27"},
+  {"Num. Pedido":"88002","Nome":"SINGULARIS INDUSTRIA IMP EXP DE ARTEFATOS","N° DA OP":"263498","Produto":"XS0137ZA","DESCRICAO":"RL NTKE (CORE 76,2) 660MMX1200M - ZA","Quant.Pendente":36,"Envio":"2026-05-27"}
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let estado = {};
+function chave(r) { return r['Num. Pedido'] + '||' + r['N° DA OP'] + '||' + r['Produto']; }
+function lista() { return Object.values(estado); }
+
+// ─── RELÓGIO ──────────────────────────────────────────────────────────────────
+function atualizarRelogio() {
+  const now = new Date();
+  const dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  document.getElementById('hdr-data').textContent =
+    dias[now.getDay()] + ', ' + now.getDate() + ' ' + meses[now.getMonth()] + ' ' + now.getFullYear();
+  document.getElementById('hdr-hora').textContent =
+    now.getHours().toString().padStart(2,'0') + ':' +
+    now.getMinutes().toString().padStart(2,'0') + ':' +
+    now.getSeconds().toString().padStart(2,'0');
+}
+atualizarRelogio();
+setInterval(atualizarRelogio, 1000);
+
+// ─── CARREGAR DADOS ───────────────────────────────────────────────────────────
+function carregarDados(regs) {
+  estado = {};
+  regs.forEach(r => { estado[chave(r)] = { ...r, status: 'pendente', liberadoEm: null }; });
+  popularFiltros();
+  atualizarContadores();
+  renderApt();
+  renderExp();
+  document.getElementById('loaded-banner').style.display = 'flex';
+  document.getElementById('loaded-txt').textContent =
+    regs.length + ' pedidos com OP carregados — somente pendentes de produção';
+}
+
+function usarDemo() {
+  carregarDados(DEMO);
+  toast('✓ Demonstração carregada — ' + DEMO.length + ' pedidos');
+  aba('apontamento', document.querySelectorAll('.tab')[1]);
+}
+
+// ─── LER ARQUIVO ─────────────────────────────────────────────────────────────
+function lerArquivo(file) {
+  if (!file) return;
+  document.getElementById('upload-status').textContent = 'Lendo arquivo...';
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'binary', cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const raw = XLSX.utils.sheet_to_json(ws, { defval: null });
+      const regs = [];
+      raw.forEach(row => {
+        const op = row['N° DA OP'];
+        if (!op) return;
+        const opStr = String(op).trim();
+        if (opStr === 'Saldo Okay' || opStr === '' || opStr === 'null') return;
+        let envio = '';
+        if (row['Envio'] instanceof Date) { envio = row['Envio'].toISOString().slice(0,10); }
+        else if (row['Envio']) { envio = String(row['Envio']).slice(0,10); }
+        regs.push({
+          'Num. Pedido': String(row['Num. Pedido'] || ''),
+          'Nome': String(row['Nome'] || ''),
+          'N° DA OP': opStr,
+          'Produto': String(row['Produto'] || ''),
+          'DESCRICAO': String(row['DESCRICAO'] || ''),
+          'Quant.Pendente': parseInt(row['Quant.Pendente'] || 0),
+          'Envio': envio
+        });
+      });
+      document.getElementById('upload-status').textContent =
+        '✓ ' + regs.length + ' pedidos pendentes de produção encontrados.';
+      carregarDados(regs);
+      aba('apontamento', document.querySelectorAll('.tab')[1]);
+      toast('✓ Arquivo carregado — ' + regs.length + ' pedidos com OP');
+    } catch(err) {
+      document.getElementById('upload-status').textContent = '✗ Erro ao ler arquivo: ' + err.message;
+    }
+  };
+  reader.readAsBinaryString(file);
+}
+
+function dragOver(e) { e.preventDefault(); document.getElementById('drop-zone').classList.add('drag'); }
+function dragLeave()  { document.getElementById('drop-zone').classList.remove('drag'); }
+function drop(e)      { e.preventDefault(); dragLeave(); lerArquivo(e.dataTransfer.files[0]); }
+
+// ─── FILTROS ──────────────────────────────────────────────────────────────────
+function popularFiltros() {
+  const datas = [...new Set(lista().map(d => d.Envio))].sort();
+  ['f-data','f-data-exp'].forEach(id => {
+    const s = document.getElementById(id);
+    s.innerHTML = '<option value="">Todas as datas</option>';
+    datas.forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; s.appendChild(o); });
+  });
+  document.getElementById('s-datas').textContent = datas.length;
+}
+
+function filtrar(busca, data, status) {
+  return lista().filter(d => {
+    const b = busca
+      ? (d['Num. Pedido'].includes(busca) || d['N° DA OP'].includes(busca) ||
+         d.Nome.toLowerCase().includes(busca.toLowerCase()) ||
+         d.Produto.toLowerCase().includes(busca.toLowerCase()))
+      : true;
+    const da = data ? d.Envio === data : true;
+    const s  = status ? d.status === status : true;
+    return b && da && s;
+  });
+}
+
+// ─── CONTADORES ───────────────────────────────────────────────────────────────
+function atualizarContadores() {
+  const pend = lista().filter(d => d.status === 'pendente').length;
+  const lib  = lista().filter(d => d.status === 'liberado').length;
+  const tot  = lista().length;
+  document.getElementById('s-pend').textContent  = pend;
+  document.getElementById('s-lib').textContent   = lib;
+  document.getElementById('s-total').textContent = tot;
+  document.getElementById('e-lib').textContent   = lib;
+  document.getElementById('e-pend').textContent  = pend;
+  document.getElementById('e-total').textContent = tot;
+  document.getElementById('cnt-pend').textContent = pend;
+  document.getElementById('cnt-lib').textContent  = lib;
+}
+
+// ─── RENDER APONTAMENTO ───────────────────────────────────────────────────────
+function renderApt() {
+  const dados = filtrar(
+    document.getElementById('busca-apt').value,
+    document.getElementById('f-data').value,
+    document.getElementById('f-st').value
+  );
+  const tb = document.getElementById('tbody-apt');
+  if (!dados.length) {
+    tb.innerHTML = '<tr><td colspan="9" class="empty">Nenhum resultado encontrado</td></tr>';
+    return;
+  }
+  tb.innerHTML = dados.map(d => {
+    const k = chave(d).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const isLib = d.status === 'liberado';
+    const badge = isLib
+      ? '<span class="badge b-lib">Liberado</span>'
+      : '<span class="badge b-pend">Pendente</span>';
+    const btn = isLib
+      ? `<button class="btn-lib" disabled>✓ Liberado</button><button class="btn-undo" onclick="desfazer('${k}')" title="Desfazer liberação">↩ Desfazer</button>`
+      : `<button class="btn-lib" onclick="liberar('${k}')">↑ Liberar</button>`;
+    return `<tr class="${isLib ? 'lib-row' : 'pend-row'}">
+      <td class="mono">${d['Num. Pedido']}</td>
+      <td class="mono"><strong>${d['N° DA OP']}</strong></td>
+      <td title="${d.Nome}">${d.Nome}</td>
+      <td class="mono">${d.Produto}</td>
+      <td title="${d.DESCRICAO}">${d.DESCRICAO}</td>
+      <td class="mono">${d['Quant.Pendente']}</td>
+      <td class="mono">${d.Envio}</td>
+      <td>${badge}</td>
+      <td class="no-clip">${btn}</td>
+    </tr>`;
+  }).join('');
+  atualizarContadores();
+}
+
+// ─── RENDER EXPEDIÇÃO ─────────────────────────────────────────────────────────
+function renderExp() {
+  const vis   = document.getElementById('f-vis').value;
+  const dados = filtrar(
+    document.getElementById('busca-exp').value,
+    document.getElementById('f-data-exp').value,
+    vis === 'lib' ? 'liberado' : ''
+  );
+  const tb = document.getElementById('tbody-exp');
+  if (!dados.length) {
+    tb.innerHTML = '<tr><td colspan="8" class="empty">Nenhum item liberado no momento</td></tr>';
+    return;
+  }
+  tb.innerHTML = dados.map(d => {
+    const isLib = d.status === 'liberado';
+    const badge = isLib
+      ? '<span class="badge b-lib">✓ Liberado</span>'
+      : '<span class="badge b-pend">Pendente</span>';
+    return `<tr class="${isLib ? 'lib-row' : 'pend-row'}">
+      <td class="mono">${d['Num. Pedido']}</td>
+      <td class="mono"><strong>${d['N° DA OP']}</strong></td>
+      <td title="${d.Nome}">${d.Nome}</td>
+      <td class="mono">${d.Produto}</td>
+      <td title="${d.DESCRICAO}">${d.DESCRICAO}</td>
+      <td class="mono">${d['Quant.Pendente']}</td>
+      <td class="mono">${d.Envio}</td>
+      <td>${badge}</td>
+    </tr>`;
+  }).join('');
+  if (vis === 'lib' && dados.length > 0) {
+    const h = new Date();
+    document.getElementById('e-hora').textContent =
+      h.getHours().toString().padStart(2,'0') + ':' + h.getMinutes().toString().padStart(2,'0');
+  }
+}
+
+// ─── AÇÕES ────────────────────────────────────────────────────────────────────
+function liberar(k) {
+  if (!estado[k] || estado[k].status !== 'pendente') return;
+  estado[k].status = 'liberado';
+  estado[k].liberadoEm = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  toast('✓ OP ' + estado[k]['N° DA OP'] + ' — Pedido ' + estado[k]['Num. Pedido'] + ' liberado para expedição!');
+  renderApt(); renderExp(); atualizarContadores();
+}
+
+function desfazer(k) {
+  if (!estado[k] || estado[k].status !== 'liberado') return;
+  estado[k].status = 'pendente';
+  estado[k].liberadoEm = null;
+  toast('↩ Pedido ' + estado[k]['Num. Pedido'] + ' voltou para pendente');
+  renderApt(); renderExp(); atualizarContadores();
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ─── ABAS ─────────────────────────────────────────────────────────────────────
+function aba(id, btn) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('pane-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'expedicao') renderExp();
+}
+</script>
+</body>
+</html>
